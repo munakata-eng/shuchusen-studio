@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>集中線スタジオ</title>
+  <style>
+    :root {
+      --ink: #1e1a16;
+      --muted: #6f675c;
+      --paper: #faf7f0;
+      --panel: #fffdf7;
+      --line: #ded5c8;
+      --accent: #d61f34;
+      --accent-2: #197e8b;
+      --shadow: 0 18px 50px rgba(44, 33, 24, .16);
+      color-scheme: light;
+      font-family: "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(30, 26, 22, .035) 1px, transparent 1px) 0 0 / 22px 22px,
+        linear-gradient(rgba(30, 26, 22, .025) 1px, transparent 1px) 0 0 / 22px 22px,
+        var(--paper);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-height: 100vh;
+      padding: 28px;
+      border-right: 1px solid var(--line);
+      background: rgba(255, 253, 247, .92);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: grid;
+      gap: 8px;
+    }
+
+    .kicker {
+      width: fit-content;
+      padding: 4px 8px 3px;
+      border: 1px solid var(--ink);
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      background: #fff;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+      font-size: clamp(34px, 6vw, 58px);
+      line-height: .9;
+      font-weight: 800;
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 14px;
+    }
+
+    .upload {
+      display: grid;
+      gap: 10px;
+      padding: 16px;
+      border: 1px dashed #a99d8c;
+      border-radius: 8px;
+      background: #fffaf0;
+    }
+
+    .upload input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .controls {
+      display: grid;
+      gap: 14px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .mode-button {
+      min-height: 38px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .mode-button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .control {
+      display: grid;
+      gap: 8px;
+    }
+
+    .control-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .value {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .inline {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input[type="color"],
+    select {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    input[type="color"] {
+      padding: 4px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .clip-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .button {
+      min-height: 44px;
+      border: 1px solid var(--ink);
+      border-radius: 6px;
+      background: var(--ink);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 800;
+      transition: transform .15s ease, background .15s ease;
+    }
+
+    .button.secondary {
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .button:disabled {
+      cursor: not-allowed;
+      opacity: .45;
+    }
+
+    .button:not(:disabled):hover {
+      transform: translateY(-1px);
+    }
+
+    .stage-wrap {
+      min-width: 0;
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      padding: 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 36px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .position {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      color: var(--ink);
+    }
+
+    .stage {
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px 0 0;
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: min(100%, 1120px);
+      height: min(74vh, 760px);
+      min-height: 360px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(45deg, #eee6d8 25%, transparent 25% 75%, #eee6d8 75%) 0 0 / 28px 28px,
+        linear-gradient(45deg, #eee6d8 25%, transparent 25% 75%, #eee6d8 75%) 14px 14px / 28px 28px,
+        #fffaf1;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      background: #fff;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .empty {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .empty strong {
+      display: block;
+      color: var(--ink);
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+      font-size: clamp(28px, 5vw, 52px);
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .empty span {
+      display: block;
+      max-width: 440px;
+      line-height: 1.7;
+    }
+
+    .focus-dot {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border: 3px solid var(--accent);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .8);
+      box-shadow: 0 0 0 5px rgba(214, 31, 52, .18);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+
+    .crop-box {
+      position: absolute;
+      border: 2px solid var(--accent);
+      background: rgba(214, 31, 52, .14);
+      box-shadow:
+        0 0 0 9999px rgba(30, 26, 22, .38),
+        inset 0 0 0 1px rgba(255, 255, 255, .86);
+      pointer-events: none;
+      display: none;
+    }
+
+    .crop-box::before,
+    .crop-box::after {
+      content: "";
+      position: absolute;
+      inset: 33.333% 0 auto;
+      border-top: 1px solid rgba(255, 255, 255, .78);
+    }
+
+    .crop-box::after {
+      inset: 66.666% 0 auto;
+    }
+
+    .loaded .empty {
+      display: none;
+    }
+
+    .loaded .focus-dot {
+      display: block;
+    }
+
+    .loaded.crop-mode .focus-dot {
+      display: none;
+    }
+
+    .loaded.crop-mode .crop-box.has-selection {
+      display: block;
+    }
+
+    @media (max-width: 860px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        min-height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 20px;
+      }
+
+      .stage-wrap {
+        min-height: auto;
+        padding: 14px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .canvas-shell {
+        height: 62vh;
+        min-height: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside class="sidebar" aria-label="集中線の設定">
+      <section class="brand">
+        <span class="kicker">Manga focus tool</span>
+        <h1>集中線<br>スタジオ</h1>
+        <p>画像を読み込み、強調したい場所をクリック。ファイル選択に加えて、クリップボードから画像を貼り付けられます。</p>
+      </section>
+
+      <label class="upload">
+        <strong>画像をアップロード</strong>
+        <input id="upload" type="file" accept="image/*">
+        <p class="hint">PNG、JPEG、WebPに対応。Ctrl+V / Cmd+V でスクリーンショットやコピー画像も貼り付けできます。</p>
+      </label>
+
+      <div class="mode-toggle" aria-label="操作モード">
+        <button id="focusMode" class="mode-button active" type="button">焦点</button>
+        <button id="cropMode" class="mode-button" type="button">切り抜き</button>
+      </div>
+
+      <div class="clip-actions">
+        <button id="applyCrop" class="button secondary" type="button" disabled>切り抜く</button>
+        <button id="clearCrop" class="button secondary" type="button" disabled>範囲解除</button>
+      </div>
+
+      <section class="controls" aria-label="カスタマイズ">
+        <div class="inline">
+          <label class="field">線の色
+            <input id="lineColor" type="color" value="#111111">
+          </label>
+          <label class="field">合成
+            <select id="blendMode">
+              <option value="source-over">通常</option>
+              <option value="multiply">乗算</option>
+              <option value="overlay">オーバーレイ</option>
+              <option value="screen">スクリーン</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="control">
+          <span class="control-head">線の本数 <span class="value" data-for="rayCount">90</span></span>
+          <input id="rayCount" type="range" min="24" max="260" value="90" step="1">
+        </label>
+
+        <label class="control">
+          <span class="control-head">線の太さ <span class="value" data-for="rayWidth">18</span></span>
+          <input id="rayWidth" type="range" min="2" max="64" value="18" step="1">
+        </label>
+
+        <label class="control">
+          <span class="control-head">中心の空き <span class="value" data-for="innerGap">18%</span></span>
+          <input id="innerGap" type="range" min="0" max="45" value="18" step="1">
+        </label>
+
+        <label class="control">
+          <span class="control-head">外側の長さ <span class="value" data-for="reach">122%</span></span>
+          <input id="reach" type="range" min="80" max="170" value="122" step="1">
+        </label>
+
+        <label class="control">
+          <span class="control-head">ばらつき <span class="value" data-for="jitter">34%</span></span>
+          <input id="jitter" type="range" min="0" max="85" value="34" step="1">
+        </label>
+
+        <label class="control">
+          <span class="control-head">透明度 <span class="value" data-for="opacity">82%</span></span>
+          <input id="opacity" type="range" min="5" max="100" value="82" step="1">
+        </label>
+
+        <label class="control">
+          <span class="control-head">回転 <span class="value" data-for="rotation">0°</span></span>
+          <input id="rotation" type="range" min="-180" max="180" value="0" step="1">
+        </label>
+
+        <label class="control">
+          <span class="control-head">乱数シード <span class="value" data-for="seed">7</span></span>
+          <input id="seed" type="range" min="1" max="99" value="7" step="1">
+        </label>
+      </section>
+
+      <div class="actions">
+        <button id="reset" class="button secondary" type="button">中心へ戻す</button>
+        <button id="download" class="button" type="button" disabled>PNG保存</button>
+      </div>
+    </aside>
+
+    <section class="stage-wrap" aria-label="プレビュー">
+      <div class="topbar">
+        <span>画像を選ぶか貼り付けて、クリックまたはドラッグで焦点を移動</span>
+        <span class="position" id="position">x: -- / y: --</span>
+      </div>
+      <div class="stage">
+        <div id="canvasShell" class="canvas-shell">
+          <canvas id="canvas" width="1200" height="800" aria-label="集中線プレビュー"></canvas>
+          <div id="focusDot" class="focus-dot"></div>
+          <div id="cropBox" class="crop-box"></div>
+          <div class="empty">
+            <div>
+              <strong>ここに画像が入ります</strong>
+              <span>画像をアップロードするか、コピーした画像をそのまま貼り付けてください。</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.querySelector("#canvas");
+    const ctx = canvas.getContext("2d");
+    const shell = document.querySelector("#canvasShell");
+    const focusDot = document.querySelector("#focusDot");
+    const cropBox = document.querySelector("#cropBox");
+    const upload = document.querySelector("#upload");
+    const download = document.querySelector("#download");
+    const reset = document.querySelector("#reset");
+    const focusMode = document.querySelector("#focusMode");
+    const cropMode = document.querySelector("#cropMode");
+    const applyCrop = document.querySelector("#applyCrop");
+    const clearCrop = document.querySelector("#clearCrop");
+    const position = document.querySelector("#position");
+    const controls = {
+      lineColor: document.querySelector("#lineColor"),
+      blendMode: document.querySelector("#blendMode"),
+      rayCount: document.querySelector("#rayCount"),
+      rayWidth: document.querySelector("#rayWidth"),
+      innerGap: document.querySelector("#innerGap"),
+      reach: document.querySelector("#reach"),
+      jitter: document.querySelector("#jitter"),
+      opacity: document.querySelector("#opacity"),
+      rotation: document.querySelector("#rotation"),
+      seed: document.querySelector("#seed")
+    };
+
+    const state = {
+      image: null,
+      imageName: "shuchusen",
+      mode: "focus",
+      focus: { x: .5, y: .5 },
+      crop: null,
+      cropStart: null,
+      isDragging: false
+    };
+
+    const valueFormatters = {
+      innerGap: value => `${value}%`,
+      reach: value => `${value}%`,
+      jitter: value => `${value}%`,
+      opacity: value => `${value}%`,
+      rotation: value => `${value}°`
+    };
+
+    function mulberry32(seed) {
+      return function random() {
+        let t = seed += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    function settings() {
+      return {
+        color: controls.lineColor.value,
+        blend: controls.blendMode.value,
+        count: Number(controls.rayCount.value),
+        width: Number(controls.rayWidth.value),
+        innerGap: Number(controls.innerGap.value) / 100,
+        reach: Number(controls.reach.value) / 100,
+        jitter: Number(controls.jitter.value) / 100,
+        opacity: Number(controls.opacity.value) / 100,
+        rotation: Number(controls.rotation.value) * Math.PI / 180,
+        seed: Number(controls.seed.value)
+      };
+    }
+
+    function syncValueLabels() {
+      Object.entries(controls).forEach(([key, input]) => {
+        const label = document.querySelector(`[data-for="${key}"]`);
+        if (!label) return;
+        label.textContent = valueFormatters[key] ? valueFormatters[key](input.value) : input.value;
+      });
+    }
+
+    function fitCanvasToImage(img) {
+      const maxSide = 2200;
+      const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    }
+
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function drawRays() {
+      const s = settings();
+      const cx = state.focus.x * canvas.width;
+      const cy = state.focus.y * canvas.height;
+      const minSide = Math.min(canvas.width, canvas.height);
+      const diagonal = Math.hypot(canvas.width, canvas.height);
+      const innerBase = minSide * s.innerGap;
+      const outerBase = diagonal * s.reach;
+      const random = mulberry32(s.seed * 977 + s.count);
+
+      ctx.save();
+      ctx.globalCompositeOperation = s.blend;
+      ctx.globalAlpha = s.opacity;
+      ctx.fillStyle = s.color;
+
+      for (let i = 0; i < s.count; i++) {
+        const slice = Math.PI * 2 / s.count;
+        const wobble = (random() - .5) * slice * 1.65 * s.jitter;
+        const angle = s.rotation + i * slice + wobble;
+        const lengthNoise = .82 + random() * .36;
+        const innerNoise = .64 + random() * .72;
+        const inner = innerBase * innerNoise;
+        const outer = outerBase * lengthNoise;
+        const outerWidth = s.width * (.45 + random() * 1.25);
+        const innerWidth = Math.max(.25, outerWidth * (.03 + random() * .08));
+        const px = -Math.sin(angle);
+        const py = Math.cos(angle);
+        const ix = cx + Math.cos(angle) * inner;
+        const iy = cy + Math.sin(angle) * inner;
+        const ox = cx + Math.cos(angle) * outer;
+        const oy = cy + Math.sin(angle) * outer;
+
+        ctx.beginPath();
+        ctx.moveTo(ix + px * innerWidth, iy + py * innerWidth);
+        ctx.lineTo(ox + px * outerWidth, oy + py * outerWidth);
+        ctx.lineTo(ox - px * outerWidth, oy - py * outerWidth);
+        ctx.lineTo(ix - px * innerWidth, iy - py * innerWidth);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function updateFocusDot() {
+      if (!state.image) return;
+      const rect = canvas.getBoundingClientRect();
+      const shellRect = shell.getBoundingClientRect();
+      const left = rect.left - shellRect.left + state.focus.x * rect.width;
+      const top = rect.top - shellRect.top + state.focus.y * rect.height;
+      focusDot.style.left = `${left}px`;
+      focusDot.style.top = `${top}px`;
+      position.textContent = `x: ${Math.round(state.focus.x * canvas.width)} / y: ${Math.round(state.focus.y * canvas.height)}`;
+    }
+
+    function updateModeUI() {
+      focusMode.classList.toggle("active", state.mode === "focus");
+      cropMode.classList.toggle("active", state.mode === "crop");
+      shell.classList.toggle("crop-mode", state.mode === "crop");
+      canvas.style.cursor = state.mode === "crop" ? "crosshair" : "crosshair";
+      position.textContent = state.mode === "crop" && state.crop
+        ? `範囲: ${Math.round(state.crop.w * canvas.width)} x ${Math.round(state.crop.h * canvas.height)}`
+        : position.textContent;
+      updateCropBox();
+    }
+
+    function updateCropButtons() {
+      const hasCrop = Boolean(state.image && state.crop && state.crop.w > .01 && state.crop.h > .01);
+      applyCrop.disabled = !hasCrop;
+      clearCrop.disabled = !hasCrop;
+    }
+
+    function updateCropBox() {
+      if (!state.image || !state.crop) {
+        cropBox.classList.remove("has-selection");
+        updateCropButtons();
+        return;
+      }
+
+      const rect = canvas.getBoundingClientRect();
+      const shellRect = shell.getBoundingClientRect();
+      cropBox.style.left = `${rect.left - shellRect.left + state.crop.x * rect.width}px`;
+      cropBox.style.top = `${rect.top - shellRect.top + state.crop.y * rect.height}px`;
+      cropBox.style.width = `${state.crop.w * rect.width}px`;
+      cropBox.style.height = `${state.crop.h * rect.height}px`;
+      cropBox.classList.add("has-selection");
+      if (state.mode === "crop") {
+        position.textContent = `範囲: ${Math.round(state.crop.w * canvas.width)} x ${Math.round(state.crop.h * canvas.height)}`;
+      }
+      updateCropButtons();
+    }
+
+    function render() {
+      clearCanvas();
+      if (!state.image) return;
+      ctx.drawImage(state.image, 0, 0, canvas.width, canvas.height);
+      drawRays();
+      updateFocusDot();
+      updateCropBox();
+    }
+
+    function getCanvasPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width;
+      const y = (event.clientY - rect.top) / rect.height;
+      return {
+        x: Math.min(1, Math.max(0, x)),
+        y: Math.min(1, Math.max(0, y))
+      };
+    }
+
+    function setFocusFromEvent(event) {
+      if (!state.image) return;
+      state.focus = getCanvasPoint(event);
+      render();
+    }
+
+    function setCropFromPoints(start, end) {
+      const x = Math.min(start.x, end.x);
+      const y = Math.min(start.y, end.y);
+      const w = Math.abs(end.x - start.x);
+      const h = Math.abs(end.y - start.y);
+      state.crop = { x, y, w, h };
+      updateCropBox();
+    }
+
+    function clearCropSelection() {
+      state.crop = null;
+      state.cropStart = null;
+      updateCropBox();
+      render();
+    }
+
+    function cropImage() {
+      if (!state.image || !state.crop || state.crop.w <= .01 || state.crop.h <= .01) return;
+
+      const source = document.createElement("canvas");
+      source.width = canvas.width;
+      source.height = canvas.height;
+      const sourceCtx = source.getContext("2d");
+      sourceCtx.drawImage(state.image, 0, 0, source.width, source.height);
+
+      const sx = Math.round(state.crop.x * source.width);
+      const sy = Math.round(state.crop.y * source.height);
+      const sw = Math.max(1, Math.round(state.crop.w * source.width));
+      const sh = Math.max(1, Math.round(state.crop.h * source.height));
+      const cropped = document.createElement("canvas");
+      cropped.width = sw;
+      cropped.height = sh;
+      cropped.getContext("2d").drawImage(source, sx, sy, sw, sh, 0, 0, sw, sh);
+
+      const img = new Image();
+      img.addEventListener("load", () => {
+        state.image = img;
+        state.imageName = `${state.imageName}-crop`;
+        state.focus = { x: .5, y: .5 };
+        state.crop = null;
+        state.cropStart = null;
+        fitCanvasToImage(img);
+        state.mode = "focus";
+        updateModeUI();
+        render();
+      });
+      img.src = cropped.toDataURL("image/png");
+    }
+
+    function loadImageFile(file, fallbackName = "clipboard-image") {
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.addEventListener("load", () => {
+        const img = new Image();
+        img.addEventListener("load", () => {
+          state.image = img;
+          state.imageName = (file.name || fallbackName).replace(/\.[^.]+$/, "") || "shuchusen";
+          state.focus = { x: .5, y: .5 };
+          state.crop = null;
+          state.cropStart = null;
+          state.mode = "focus";
+          fitCanvasToImage(img);
+          shell.classList.add("loaded");
+          download.disabled = false;
+          updateModeUI();
+          render();
+        });
+        img.src = reader.result;
+      });
+      reader.readAsDataURL(file);
+    }
+
+    upload.addEventListener("change", event => {
+      const file = event.target.files && event.target.files[0];
+      loadImageFile(file);
+    });
+
+    document.addEventListener("paste", event => {
+      const items = Array.from(event.clipboardData ? event.clipboardData.items : []);
+      const imageItem = items.find(item => item.type.startsWith("image/"));
+      if (!imageItem) return;
+
+      const file = imageItem.getAsFile();
+      loadImageFile(file, "pasted-image");
+      event.preventDefault();
+    });
+
+    canvas.addEventListener("pointerdown", event => {
+      if (!state.image) return;
+      state.isDragging = true;
+      canvas.setPointerCapture(event.pointerId);
+      if (state.mode === "crop") {
+        state.cropStart = getCanvasPoint(event);
+        state.crop = { x: state.cropStart.x, y: state.cropStart.y, w: 0, h: 0 };
+        updateCropBox();
+        return;
+      }
+      setFocusFromEvent(event);
+    });
+
+    canvas.addEventListener("pointermove", event => {
+      if (!state.isDragging) return;
+      if (state.mode === "crop" && state.cropStart) {
+        setCropFromPoints(state.cropStart, getCanvasPoint(event));
+        return;
+      }
+      setFocusFromEvent(event);
+    });
+
+    canvas.addEventListener("pointerup", () => {
+      state.isDragging = false;
+      state.cropStart = null;
+      updateCropButtons();
+    });
+
+    canvas.addEventListener("pointercancel", () => {
+      state.isDragging = false;
+      state.cropStart = null;
+    });
+
+    Object.values(controls).forEach(input => {
+      input.addEventListener("input", () => {
+        syncValueLabels();
+        render();
+      });
+    });
+
+    reset.addEventListener("click", () => {
+      state.focus = { x: .5, y: .5 };
+      render();
+    });
+
+    focusMode.addEventListener("click", () => {
+      state.mode = "focus";
+      updateModeUI();
+      render();
+    });
+
+    cropMode.addEventListener("click", () => {
+      state.mode = "crop";
+      updateModeUI();
+      render();
+    });
+
+    applyCrop.addEventListener("click", cropImage);
+    clearCrop.addEventListener("click", clearCropSelection);
+
+    download.addEventListener("click", () => {
+      if (!state.image) return;
+      const link = document.createElement("a");
+      link.download = `${state.imageName}-shuchusen.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    window.addEventListener("resize", () => {
+      updateFocusDot();
+      updateCropBox();
+    });
+
+    syncValueLabels();
+    updateModeUI();
+    clearCanvas();
+  </script>
+</body>
+</html>
